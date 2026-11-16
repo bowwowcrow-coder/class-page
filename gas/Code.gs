@@ -3265,6 +3265,7 @@ function autoSyncTick() {
   try { onceFieldScale7_(); } catch (e) { try { diagRow_('현장실습 배점 실패', e.message); } catch (x) {} }
   try { onceDemo8_(); } catch (e) { try { diagRow_('체험 준비 실패', e.message); } catch (x) {} }
   try { onceDemo9_(); } catch (e) { try { diagRow_('체험 학생 실패', e.message); } catch (x) {} }
+  try { onceDemo11_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
   try { onceField10_(); } catch (e) { try { diagRow_('현장실습 총점 옮기기 실패', e.message); } catch (x) {} }
   try { onceCheckTask_(); } catch (e) { try { diagRow_('체크 과제 실패', e.message); } catch (x) {} }
   try { onceTasks_(); } catch (e) { syncLog_('정리 실패: ' + e.message); try { diagRow_('동아리 추가 실패', e.message); } catch (x) {} }
@@ -4178,6 +4179,18 @@ function onceDemo9_() {
   diagRow_('체험 학생', '10101 인디고 (디자인 일반) PIN 1111, 교사 체험 코드 ' + demoCode_());
 }
 
+
+/** 한 번만: 발표 체험 계정 다시 열기 — 2026-11-16 하루(17일 0시 자동 종료). 체험 학생 잠금도 풀어 둔다. */
+function onceDemo11_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ONCE11_DONE') === 'v1') return;
+  props.setProperty('ONCE11_DONE', 'v1');
+  props.deleteProperty('DEMO_OFF');
+  props.setProperty('DEMO_UNTIL', String(new Date('2026-11-17T00:00:00+09:00').getTime()));
+  const s = findStudent_(DEMO_STUDENT);
+  if (s) s.sh.getRange(s.row, C.FAILS + 1, 1, 2).setValues([[0, '']]);
+  diagRow_('체험 재개', '교사 체험 코드 ' + demoCode_() + ' · 학생 ' + DEMO_STUDENT + ' — 11/17 0시까지');
+}
 
 /* 현장실습평가서 총점은 학생마다 하나: 한 번 넣으면 그 학생이 듣는 모든 수업의 '현장실습 배점'이 있는 과제에 점수가 들어간다. */
 function fieldPick_(task, v) {

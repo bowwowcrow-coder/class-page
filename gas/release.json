@@ -1,10 +1,10 @@
 {
-  "version": "20261113.1412",
-  "note": "레퍼런스에 이미지 올리기",
+  "version": "20261116.1158",
+  "note": "발표 체험 계정 오늘(11/16)까지 다시 열기",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "0703d6324e8d6f8d108ecb4694308713cdec86dd26b1c275f58e709b34c0acca"
+      "sha256": "063ac986774d93fc505056e3e2e5cd19aeaa139e1de79cc75b22c7ba9a8d83ad"
     },
     {
       "name": "Demo.gs",
