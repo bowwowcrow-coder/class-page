@@ -94,6 +94,15 @@
   .contact span { display: block; font-weight: 600; margin-bottom: 2px; }
   .embed .wrap { padding-top: 14px; }
   .embed header .eyebrow { display: none; }
+  .guide h2 { margin-bottom: 4px; }
+  .guide h3 { margin: 18px 0 8px; font-size: 14px; color: var(--sub); font-weight: 600; }
+  .guide .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .guide .row:last-child { border-bottom: 0; }
+  .guide .row b { font-weight: 600; white-space: nowrap; }
+  .guide .row span { text-align: right; }
+  .guide .row small { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
+  .guide .tools { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--accent, #0071e3) 9%, transparent); font-size: 14px; line-height: 1.6; }
+  .guide .tools strong { display: block; font-size: 15px; margin-bottom: 4px; }
   .done { text-align: center; padding: 10px 0; }
   .done .big { font-size: 44px; line-height: 1; margin-bottom: 8px; color: var(--green); }
 </style>
@@ -107,6 +116,21 @@
     <span class="pill" id="status">불러오는 중</span>
   </header>
   <main id="app"><div class="spin"></div></main>
+  <section class="card guide" aria-label="대회 안내">
+    <h2>대회 안내</h2>
+    <h3>일정</h3>
+    <div class="row"><b>작품 접수 마감</b><span id="dueText">11월 30일 월요일 16:30</span></div>
+    <div class="row"><b>심사 · 결과 발표 · 시상</b><span>추후 안내</span></div>
+    <h3>숏폼 부문 (1분 이내) · 총 21만 원</h3>
+    <div class="row"><b>금상</b><span>4만 원<small>학년별 1명(팀)</small></span></div>
+    <div class="row"><b>은상</b><span>2만 원<small>학년별 1명(팀)</small></span></div>
+    <div class="row"><b>동상</b><span>1만 원<small>학년별 1명(팀)</small></span></div>
+    <h3>롱폼 부문 (3분 이상) · 총 40만 원</h3>
+    <div class="row"><b>금상</b><span>12만 원<small>1명(팀)</small></span></div>
+    <div class="row"><b>은상</b><span>8만 원<small>2명(팀)</small></span></div>
+    <div class="row"><b>동상</b><span>4만 원<small>3명(팀)</small></span></div>
+    <div class="tools"><strong>AI 도구 공용 계정 지원</strong>챌린지 참여자에게 힉스필드(이미지·동영상 생성 AI)와 ChatGPT 유료 버전을 쓸 수 있는 공용 계정을 제공해요. 사용을 원하면 2층 과학실 앞 미래교육부 조김준환 선생님을 찾아오세요.</div>
+  </section>
   <footer class="contact"><span>담당 선생님</span>2층 과학실 앞 미래교육부 조김준환 선생님</footer>
 </div>
 <script>
@@ -146,6 +170,7 @@
     S.info = info;
     var st = document.getElementById('status');
     st.className = 'pill' + (info.open ? ' on' : '');
+    var dt = document.getElementById('dueText'); if (dt && info.deadline) dt.textContent = when(info.deadline);
     st.textContent = info.open ? ('접수 중' + (info.deadline ? ' · ' + when(info.deadline) + ' 마감' : '')) : (info.on ? '접수 마감' : '지금은 접수를 받지 않아요');
   }
   function logout() { S.token = null; try { sessionStorage.removeItem('ch_token'); } catch (e) {} drawEnter(); }
