@@ -1,10 +1,10 @@
 {
-  "version": "20261116.1158",
-  "note": "발표 체험 계정 오늘(11/16)까지 다시 열기",
+  "version": "20261128.1952",
+  "note": "체험학습 신청서 손글씨 서명(학생·보호자), 11/30까지 사용일 입력 후 자동 누적",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "063ac986774d93fc505056e3e2e5cd19aeaa139e1de79cc75b22c7ba9a8d83ad"
+      "sha256": "2b6db5edad1caf850fcf8e9814e77014928f231ab64b3d7a606d8b5761725473"
     },
     {
       "name": "Demo.gs",
@@ -12,7 +12,7 @@
     },
     {
       "name": "Index.html",
-      "sha256": "e707980dfa4f982fff93de69f9967eac63296c84124eb37d0ff504543b666ee0"
+      "sha256": "2ecf05308aefaf0d5e7118ac4189be957d542fd8af9f57bff6f628e6c21da01b"
     },
     {
       "name": "Setup.html",

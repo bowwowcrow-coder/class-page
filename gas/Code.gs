@@ -25,7 +25,7 @@ const CFG_HELP = {
 };
 // 설정 도우미가 생기기 전부터 쓰던 시트는 예전에 보이던 그대로 이어 간다
 const LEGACY = { school: '인천디자인고등학교', tab: '쉅', refsLabel: '레퍼런스' };
-const SCHEMA_VERSION = '22';            // 시트 구조가 바뀌는 업데이트마다 올린다 → 첫 접속 때 setup이 자동으로 돈다
+const SCHEMA_VERSION = '23';            // 시트 구조가 바뀌는 업데이트마다 올린다 → 첫 접속 때 setup이 자동으로 돈다
 const TZ = 'Asia/Seoul';
 const SHEET = { TRIPS: '체험학습', CHECKS: '체크', COURSES: '수업', STUDENTS: '학생', NOTICES: '공지', REFS: '레퍼런스', TASKS: '과제', SUBS: '제출', GRADES: '채점', ALLOW: '허용', LOG: '로그', CONFIG: '설정', START: '시작하기', SURVEYS: '설문', ANSWERS: '응답', MEMES: '메인짤', ATTEND: '출결', VIBE: '바이브코딩', CH: '챌린지', CHPIN: '챌린지 PIN' };
 
@@ -39,7 +39,7 @@ const LIMIT = { image: 8 * MB, pdf: 10 * MB, file: 25 * MB, thumb: 1 * MB, text:
 const TEXT_MAX = 3000;         // 글 칸 최대 글자 수 // 파일 하나의 최대 크기
 
 const COURSE_HEADERS = ['수업ID', '수업명', '종류', '대상', '자동 배정 반', '사용'];
-const STUDENT_HEADERS = ['학번', '이름', '수업', '확인코드', 'PIN해시', '솔트', '실패횟수', '잠금해제시각', 'PIN설정일시', '최근로그인', '특이사항', '현장실습 총점'];
+const STUDENT_HEADERS = ['학번', '이름', '수업', '확인코드', 'PIN해시', '솔트', '실패횟수', '잠금해제시각', 'PIN설정일시', '최근로그인', '특이사항', '현장실습 총점', '체험학습 사용일(11/30까지)'];
 const NOTICE_HEADERS = ['작성일', '수업', '제목', '내용', '대상 반', '고정', '게시', '첨부'];
 const REF_HEADERS = ['수업', '분류', '제목', '설명', '링크', '게시', '이미지'];
 const TASK_HEADERS = ['과제ID', '수업', '제목', '설명', '정시마감', '최종마감', '게시', '제출 칸', '모아보기 공개', '모아보기 이름', '배점', '점수 공개', '체크 항목', '현장실습 배점'];
@@ -51,6 +51,9 @@ const TRIP_HEADERS = ['신청ID', '수업', '학번', '이름', '구분', '상�
 const TR = { ID: 0, COURSE: 1, SID: 2, NAME: 3, KIND: 4, STATE: 5, FROM: 6, TO: 7, DAYS: 8, APP: 9, REP: 10, AT: 11, RAT: 12, DONE: 13, MEMO: 14 };
 const TRIP_FORMS = ['현장체험학습', '친·인척 방문', '가족동반 여행', '고적 답사 및 향토 행사 참여', '기타'];
 const TRIP_YEAR_LIMIT = 19; // 본교 학칙 출석인정 기간 (연간)
+// 앱 밖에서 이미 쓴 체험학습 일수: 선생님이 학생마다 11/30(월)까지 쓴 날을 넣어 두면, 12/1부터 시작하는 체험학습은 그 위에 자동으로 쌓인다
+const TRIP_BASE_UNTIL = '2026-11-30', TRIP_BASE_YEAR = 2026;
+const SIG_MAX = 20000; // 서명 그림(data URL) 한 장 최대 글자 수
 const SUB_HEADERS = ['과제ID', '학번', '이름', '제출일시', '최초제출일시', '상태', '지연일', '횟수', '폴더ID', 'ZIP', '썸네일', '파일', '대체'];
 const GRADE_HEADERS = ['과제ID', '학번', '이름', '등급', '점수', '채점일시', '메모', '확인일시', '확인점수', '비공개 메모'];
 const ALLOW_HEADERS = ['과제ID', '학번', '허용일시'];
@@ -59,7 +62,7 @@ const SURVEY_HEADERS = ['설문ID', '수업', '제목', '설명', '익명', '문
 const ANSWER_HEADERS = ['설문ID', '학번', '이름', '응답일시', '응답'];
 const ATTEND_HEADERS = ['날짜', '수업', '학번', '이름', '유형', '구분', '교시', '사유', '나이스 입력', '수정일시', '인정 사유', '받은 서류', '서류 직접', '서류 사진'];
 const MEME_HEADERS = ['짤ID', '학번', '이름', '올린일시', '문구', '상태', '호수', '파일ID', '썸네일', '투표', '이름 공개'];
-const C = { ID: 0, NAME: 1, COURSES: 2, CODE: 3, HASH: 4, SALT: 5, FAILS: 6, LOCK: 7, SETAT: 8, LAST: 9, NOTE: 10, FIELD: 11 };
+const C = { ID: 0, NAME: 1, COURSES: 2, CODE: 3, HASH: 4, SALT: 5, FAILS: 6, LOCK: 7, SETAT: 8, LAST: 9, NOTE: 10, FIELD: 11, TRIPBASE: 12 };
 const S = { TASK: 0, ID: 1, NAME: 2, AT: 3, FIRST: 4, STATE: 5, LATE: 6, COUNT: 7, FOLDER: 8, ZIP: 9, THUMB: 10, FILES: 11, ALT: 12 };
 
 // 학생 특이사항. 현장실습·취업은 평가 과제를 '대체과제'로 낸다(형식·개수 제한 없음, 파일명 끝에 대체과제).
@@ -3419,13 +3422,32 @@ function tripCourse_(sid, cell) {
   return coursesOf_(sid, cell).filter(function (c) { return c.kind === 'class'; })[0] || null;
 }
 function tripRows_() { const sh = sheet_(SHEET.TRIPS); return { sh: sh, rows: read_(sh, TRIP_HEADERS.length) }; }
-function tripView_(r, all) {
-  const sid = normId_(r[TR.SID]), from = attDate_(r[TR.FROM]);
-  // 이전까지 쓴 날: 같은 해, 이보다 앞서 시작한 승인된 체험학습
-  const used = all.filter(function (x) {
-    return normId_(x[TR.SID]) === sid && String(x[TR.STATE]) === '승인' && String(x[TR.ID]) !== String(r[TR.ID]) &&
-      attDate_(x[TR.FROM]).slice(0, 4) === from.slice(0, 4) && attDate_(x[TR.FROM]) < from;
+/** 학년도 (3월~이듬해 2월) */
+function schoolYear_(d) { const y = Number(String(d).slice(0, 4)), m = Number(String(d).slice(5, 7)); return m >= 3 ? y : y - 1; }
+/** 선생님이 넣은 '11/30까지 쓴 날' (안 넣었으면 null) */
+function tripBase_(v) { const x = v ? v[C.TRIPBASE] : ''; return x === '' || x == null || isNaN(Number(x)) ? null : Number(x); }
+/**
+ * 학생이 쓴 체험학습 일수. before가 있으면 그날보다 앞서 시작한 것만, states에 든 상태만 센다.
+ * 기준 일수가 있으면: 그 학년도는 기준 일수 + 11/30 뒤에 시작한 것만 (그 전 것은 기준 일수에 이미 들어 있다).
+ */
+function tripUsed_(rows, sid, base, year, opt) {
+  opt = opt || {};
+  const useBase = base != null && year === TRIP_BASE_YEAR;
+  return (useBase ? base : 0) + rows.filter(function (x) {
+    const f = attDate_(x[TR.FROM]);
+    return normId_(x[TR.SID]) === sid && opt.states.indexOf(String(x[TR.STATE] || '신청')) >= 0 && String(x[TR.ID]) !== String(opt.except || '') &&
+      schoolYear_(f) === year && (!opt.before || f < opt.before) && (!useBase || f > TRIP_BASE_UNTIL);
   }).reduce(function (a, x) { return a + (Number(x[TR.DAYS]) || 0); }, 0);
+}
+function tripView_(r, all, base) {
+  const sid = normId_(r[TR.SID]), from = attDate_(r[TR.FROM]);
+  // 이전까지 쓴 날: 같은 학년도, 이보다 앞서 시작한 승인된 체험학습 (11/30 이전 것은 선생님이 넣은 일수로)
+  const used = base != null && schoolYear_(from) === TRIP_BASE_YEAR && from <= TRIP_BASE_UNTIL
+    ? all.filter(function (x) { // 기준일 전 신청서는 예전 방식 그대로 (이미 낸 문서가 바뀌지 않게)
+      return normId_(x[TR.SID]) === sid && String(x[TR.STATE]) === '승인' && String(x[TR.ID]) !== String(r[TR.ID]) &&
+        schoolYear_(attDate_(x[TR.FROM])) === schoolYear_(from) && attDate_(x[TR.FROM]) < from;
+    }).reduce(function (a, x) { return a + (Number(x[TR.DAYS]) || 0); }, 0)
+    : tripUsed_(all, sid, base, schoolYear_(from), { states: ['승인'], except: r[TR.ID], before: from });
   return { id: String(r[TR.ID]), course: String(r[TR.COURSE]), sid: sid, name: String(r[TR.NAME]), kind: String(r[TR.KIND]),
     state: String(r[TR.STATE] || '신청'), from: from, to: attDate_(r[TR.TO]), days: Number(r[TR.DAYS]) || 0, usedBefore: used,
     app: tripJson_(r[TR.APP]), rep: r[TR.REP] ? tripJson_(r[TR.REP]) : null,
@@ -3442,6 +3464,12 @@ function tripInfo_(v, course) {
   return { name: String(v[C.NAME]).trim(), dept: dept, grade: gc ? Number(gc[1]) : p.grade, cls: gc ? Number(gc[2]) : p.cls, num: p.num, limit: TRIP_YEAR_LIMIT, forms: TRIP_FORMS, school: cfg_().school };
 }
 
+/** 손으로 그린 서명 (PNG data URL) */
+function sigClean_(v) {
+  v = String(v || '');
+  return /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length <= SIG_MAX ? v : '';
+}
+
 function apiTrips(token) {
   const s = sessionStudent_(token);
   if (!s) return expired_();
@@ -3449,12 +3477,14 @@ function apiTrips(token) {
   const course = tripCourse_(sid, s.v[C.COURSES]);
   if (!course) return fail_('담임 반(학급)에 등록되지 않았습니다.');
   const all = tripRows_().rows;
-  const mine = all.filter(function (r) { return normId_(r[TR.SID]) === sid; }).map(function (r) { return tripView_(r, all); })
+  const base = tripBase_(s.v);
+  const mine = all.filter(function (r) { return normId_(r[TR.SID]) === sid; }).map(function (r) { return tripView_(r, all, base); })
     .sort(function (a, b) { return a.from < b.from ? 1 : -1; });
-  const year = Utilities.formatDate(new Date(), TZ, 'yyyy');
-  const usedYear = mine.filter(function (t) { return t.state !== '반려' && t.from.slice(0, 4) === year; }).reduce(function (a, t) { return a + t.days; }, 0);
+  const year = schoolYear_(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'));
+  const usedYear = tripUsed_(all, sid, base, year, { states: ['신청', '승인'] });
   const info = tripInfo_(s.v, course);
   info.usedYear = usedYear; info.leftYear = Math.max(0, TRIP_YEAR_LIMIT - usedYear);
+  info.usedApproved = tripUsed_(all, sid, base, year, { states: ['승인'] }); // 새 신청서 '이전까지 쓴 날' 미리보기용
   return { ok: true, trips: mine, info: info };
 }
 
@@ -3486,7 +3516,8 @@ function apiTripSave(token, id, d) {
     plan: (Array.isArray(d.plan) ? d.plan : []).slice(0, 12).map(function (x) {
       x = x || {}; return { date: tripClean_(x.date, 20), place: tripClean_(x.place, 40), plan: tripClean_(x.plan, 200), note: tripClean_(x.note, 40) };
     }).filter(function (x) { return x.date || x.place || x.plan || x.note; }),
-    safety: d.safety === true
+    safety: d.safety === true,
+    sig: { student: sigClean_(d.sig && d.sig.student), guardian: sigClean_(d.sig && d.sig.guardian) }
   };
   if (!app.phone) return fail_('학생 연락처를 적어 주세요.');
   if (!app.ruleOk) return fail_('학칙과 불허 기간을 확인했다고 체크해 주세요.');
@@ -3498,15 +3529,14 @@ function apiTripSave(token, id, d) {
   if (!app.purpose) return fail_('신청 목적을 적어 주세요.');
   if (!app.plan.length) return fail_('일자별 계획을 한 줄 이상 적어 주세요.');
   if (days >= 5 && !app.safety) return fail_('5일 이상이면 안전 확인에 동의해야 합니다.');
+  if (!app.sig.student) return fail_('학생 서명을 해 주세요.');
+  if (!app.sig.guardian) return fail_('보호자 서명을 받아 주세요.');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const t = tripRows_();
     // 연간 출석인정 한도: 같은 해에 승인됐거나 확인을 기다리는 다른 체험학습 일수 + 이번 일수
-    const year = from.slice(0, 4);
-    const usedYear = t.rows.filter(function (r) {
-      return normId_(r[TR.SID]) === sid && String(r[TR.ID]) !== String(id || '') && String(r[TR.STATE]) !== '반려' && attDate_(r[TR.FROM]).slice(0, 4) === year;
-    }).reduce(function (a, r) { return a + (Number(r[TR.DAYS]) || 0); }, 0);
+    const usedYear = tripUsed_(t.rows, sid, tripBase_(s.v), schoolYear_(from), { states: ['신청', '승인'], except: id || '' });
     if (usedYear + days > TRIP_YEAR_LIMIT) {
       return fail_('연간 ' + TRIP_YEAR_LIMIT + '일을 넘습니다. 올해 이미 ' + usedYear + '일을 신청·사용해서 ' + Math.max(0, TRIP_YEAR_LIMIT - usedYear) + '일까지만 낼 수 있어요.');
     }
@@ -3586,11 +3616,31 @@ function apiTeacherTrips(token, courseId) {
   rows_(SHEET.STUDENTS, STUDENT_HEADERS.length).forEach(function (v) { studs[normId_(v[C.ID])] = v; });
   const all = tripRows_().rows;
   const list = all.filter(function (r) { return String(r[TR.COURSE]) === courseId; }).map(function (r) {
-    const t = tripView_(r, all);
+    const t = tripView_(r, all, tripBase_(studs[normId_(r[TR.SID])]));
     t.info = studs[t.sid] ? tripInfo_(studs[t.sid], course) : { name: t.name, dept: '', grade: '', cls: '', num: '', limit: TRIP_YEAR_LIMIT, forms: TRIP_FORMS, school: cfg_().school };
     return t;
   }).sort(function (a, b) { return (a.state === '신청' ? 0 : 1) - (b.state === '신청' ? 0 : 1) || (a.from < b.from ? 1 : -1); });
-  return { ok: true, trips: list };
+  // 학생별 쓴 날: 선생님이 넣은 11/30까지 일수 + 그 뒤 승인된 체험학습
+  const year = schoolYear_(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'));
+  const used = rosterOf_(courseId).map(function (st) {
+    const base = tripBase_(studs[st.id]);
+    return { id: st.id, name: st.name, num: st.num, base: base, used: tripUsed_(all, st.id, base, year, { states: ['승인'] }) };
+  });
+  return { ok: true, trips: list, used: used, baseUntil: TRIP_BASE_UNTIL };
+}
+
+/** 선생님: 학생이 11/30까지 쓴 체험학습 일수 (빈칸이면 지움) */
+function apiTeacherTripBase(token, courseId, sid, days) {
+  if (!isTeacher_(token)) return expired_();
+  const st = findStudent_(normId_(sid));
+  if (!st) return fail_(CHANGED_MSG);
+  let v = '';
+  if (String(days == null ? '' : days).trim() !== '') {
+    v = Number(days);
+    if (!(v >= 0 && v <= 60) || Math.floor(v) !== v) return fail_('0에서 60 사이의 숫자로 넣어 주세요.');
+  }
+  st.sh.getRange(st.row, C.TRIPBASE + 1).setValue(v);
+  return apiTeacherTrips(token, courseId);
 }
 
 /** 승인·반려 (반려는 사유를 남긴다) */
@@ -3618,7 +3668,7 @@ function apiTeacherTripAttend(token, courseId, id) {
   const all = tripRows_().rows;
   const r = all.filter(function (x) { return String(x[TR.ID]) === String(id); })[0];
   if (!r) return fail_(CHANGED_MSG);
-  const t = tripView_(r, all);
+  const t = tripView_(r, all, null);
   if (t.state !== '승인') return fail_('승인한 뒤에 출결에 넣을 수 있습니다.');
   let n = 0;
   for (let d = t.from; d <= t.to; d = shiftDay_(d, 1)) {
