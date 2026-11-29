@@ -2972,7 +2972,7 @@
       }));
       tb.appendChild(button('btn quiet', '신청서 인쇄', function () { printDocs(tripAppDoc(t, t.info)); }));
       if (t.rep) tb.appendChild(button('btn quiet', '보고서 인쇄', function () { printDocs(tripRepDoc(t, t.info)); }));
-      if (t.state !== '승인') tb.appendChild(button('btn', '승인', function () { call('apiTeacherTripSet', ttoken, tCourse, t.id, '승인', '').then(after).catch(function (err) { if (err && err.message !== 'expired') alertSheet(friendly(err)); }); }));
+      if (t.state !== '승인') tb.appendChild(button('btn', '승인', function () { call('apiTeacherTripSet', ttoken, tCourse, t.id, '승인', '').then(function (r) { after(r); alertSheet('승인했어요. ' + (r.attended ? md(t.from) + ' ~ ' + md(t.to) + ' 평일 ' + r.attended + '일을 출결에 "결석·인정(현장체험(' + t.kind + '))"으로 넣었어요.' : '출결에 넣을 평일이 없었어요.')); }).catch(function (err) { if (err && err.message !== 'expired') alertSheet(friendly(err)); }); }));
       if (t.state === '신청') tb.appendChild(button('btn quiet', '반려', function () {
         var w = el('div'); w.appendChild(el('h3', '', '반려 사유'));
         var m = textBox('', 200, '학생에게 보입니다. 예: 정기고사 기간이에요'); w.appendChild(field('사유', m));
@@ -2981,11 +2981,14 @@
         w.appendChild(p2); openSheet(w);
       }));
       if (t.state === '승인') {
-        tb.appendChild(button('btn quiet', '출결에 넣기', async function () {
-          if (!(await confirmSheet('출결에 넣을까요?', md(t.from) + ' ~ ' + md(t.to) + ' 평일마다 "결석·인정(현장체험(' + t.kind + '))"으로 넣습니다. 이미 적힌 기록은 이걸로 바뀝니다.', '넣기'))) return;
+        tb.appendChild(button('btn quiet', '출결 다시 넣기', async function () {
+          if (!(await confirmSheet('출결에 다시 넣을까요?', md(t.from) + ' ~ ' + md(t.to) + ' 평일마다 "결석·인정(현장체험(' + t.kind + '))"으로 넣습니다. 이미 적힌 기록은 이걸로 바뀝니다.', '넣기'))) return;
           call('apiTeacherTripAttend', ttoken, tCourse, t.id).then(function (res) { after(res); alertSheet(res.attended + '일을 출결에 넣었어요.'); }).catch(function (err) { if (err && err.message !== 'expired') alertSheet(friendly(err)); });
         }));
-        tb.appendChild(button('btn quiet', '승인 취소', function () { call('apiTeacherTripSet', ttoken, tCourse, t.id, '신청', '').then(after).catch(function (err) { if (err && err.message !== 'expired') alertSheet(friendly(err)); }); }));
+        tb.appendChild(button('btn quiet', '승인 취소', async function () {
+          if (!(await confirmSheet('승인을 취소할까요?', '승인할 때 출결에 넣은 "결석·인정(현장체험)" 기록도 같이 빠집니다. 선생님이 다른 걸로 바꿔 둔 날은 그대로 둡니다.', '승인 취소'))) return;
+          call('apiTeacherTripSet', ttoken, tCourse, t.id, '신청', '').then(function (r) { after(r); if (r.removed) alertSheet('출결에서 ' + r.removed + '일을 뺐어요.'); }).catch(function (err) { if (err && err.message !== 'expired') alertSheet(friendly(err)); });
+        }));
       }
       card.appendChild(tb);
       body.appendChild(card);

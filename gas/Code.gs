@@ -3647,29 +3647,36 @@ function apiTeacherTripBase(token, courseId, sid, days) {
 function apiTeacherTripSet(token, courseId, id, state, memo) {
   if (!isTeacher_(token)) return expired_();
   if (['신청', '승인', '반려'].indexOf(state) < 0) return fail_('상태를 다시 골라 주세요.');
+  let prev = '';
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const t = tripRows_();
     const at = t.rows.map(function (r) { return String(r[TR.ID]); }).indexOf(String(id));
     if (at < 0) return fail_(CHANGED_MSG);
+    prev = String(t.rows[at][TR.STATE] || '신청');
     t.sh.getRange(at + 2, TR.STATE + 1).setValue(state);
     t.sh.getRange(at + 2, TR.DONE + 1).setValue(new Date());
     t.sh.getRange(at + 2, TR.MEMO + 1).setValue(tripClean_(memo, 200));
   } finally {
     lock.releaseLock();
   }
-  return apiTeacherTrips(token, courseId);
+  // 승인하면 출결에 자동으로 넣고, 승인을 취소하면 그때 넣은 기록을 뺀다
+  let attended = 0, removed = 0;
+  if (state === '승인' && prev !== '승인') attended = tripAttend_(token, id);
+  if (prev === '승인' && state !== '승인') removed = tripUnattend_(token, id);
+  const out = apiTeacherTrips(token, courseId);
+  out.attended = attended; out.removed = removed;
+  return out;
 }
 
-/** 승인된 체험학습을 출결에 넣는다: 기간의 평일마다 결석·인정·현장체험(국내/국외) */
-function apiTeacherTripAttend(token, courseId, id) {
-  if (!isTeacher_(token)) return expired_();
+/** 체험학습 기간의 평일마다 결석·인정·현장체험(국내/국외)을 넣는다. 넣은 날 수를 돌려준다. */
+function tripAttend_(token, id) {
   const all = tripRows_().rows;
   const r = all.filter(function (x) { return String(x[TR.ID]) === String(id); })[0];
-  if (!r) return fail_(CHANGED_MSG);
+  if (!r) return 0;
   const t = tripView_(r, all, null);
-  if (t.state !== '승인') return fail_('승인한 뒤에 출결에 넣을 수 있습니다.');
+  if (t.state !== '승인') return 0;
   let n = 0;
   for (let d = t.from; d <= t.to; d = shiftDay_(d, 1)) {
     const w = dayOf_(d);
@@ -3678,6 +3685,30 @@ function apiTeacherTripAttend(token, courseId, id) {
     if (res && res.ok) n++;
     if (n > 60) break;
   }
+  return n;
+}
+/** 승인 취소: 이 체험학습으로 넣은 출결(결석·인정·현장체험)만 뺀다. 선생님이 다른 걸로 바꿔 둔 날은 그대로. */
+function tripUnattend_(token, id) {
+  const all = tripRows_().rows;
+  const r = all.filter(function (x) { return String(x[TR.ID]) === String(id); })[0];
+  if (!r) return 0;
+  const t = tripView_(r, all, null), kind = '현장체험(' + t.kind + ')';
+  const recs = attRows_(t.course).mine.filter(function (m) { return m.sid === t.sid && m.date >= t.from && m.date <= t.to; })
+    .map(function (m) { const v = attView_(m.r); v.date = m.date; return v; })
+    .filter(function (v) { return v.type === '결석' && v.cat === '인정' && v.kind === kind && /^교외체험학습/.test(v.reason || ''); });
+  let n = 0;
+  recs.forEach(function (v) { const res = apiTeacherAttendSave(token, t.course, v.date, t.sid, { type: '출석' }); if (res && res.ok) n++; });
+  return n;
+}
+
+/** 승인된 체험학습을 출결에 넣는다: 기간의 평일마다 결석·인정·현장체험(국내/국외) */
+function apiTeacherTripAttend(token, courseId, id) {
+  if (!isTeacher_(token)) return expired_();
+  const all = tripRows_().rows;
+  const r = all.filter(function (x) { return String(x[TR.ID]) === String(id); })[0];
+  if (!r) return fail_(CHANGED_MSG);
+  if (tripView_(r, all, null).state !== '승인') return fail_('승인한 뒤에 출결에 넣을 수 있습니다.');
+  const n = tripAttend_(token, id);
   const out = apiTeacherTrips(token, courseId);
   out.attended = n;
   return out;
