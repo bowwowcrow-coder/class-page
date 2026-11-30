@@ -3274,6 +3274,7 @@ function autoSyncTick() {
   try { onceAiAdd12_(); } catch (e) { try { diagRow_('AI 방과후 추가 실패', e.message); } catch (x) {} }
   try { onceDemo13_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
   try { onceDemoName14_(); } catch (e) { try { diagRow_('체험 이름 실패', e.message); } catch (x) {} }
+  try { onceChExtend15_(); } catch (e) { try { diagRow_('챌린지 연장 실패', e.message); } catch (x) {} }
   try { onceField10_(); } catch (e) { try { diagRow_('현장실습 총점 옮기기 실패', e.message); } catch (x) {} }
   try { onceCheckTask_(); } catch (e) { try { diagRow_('체크 과제 실패', e.message); } catch (x) {} }
   try { onceTasks_(); } catch (e) { syncLog_('정리 실패: ' + e.message); try { diagRow_('동아리 추가 실패', e.message); } catch (x) {} }
@@ -4322,6 +4323,16 @@ function onceDemo13_() {
   const s = findStudent_(DEMO_STUDENT);
   if (s) { s.sh.getRange(s.row, C.NAME + 1).setValue('체험학생'); s.sh.getRange(s.row, C.FAILS + 1, 1, 2).setValues([[0, '']]); }
   diagRow_('체험 재개', '교사 체험 코드 ' + demoCode_() + ' · 학생 ' + DEMO_STUDENT + ' 체험학생 — 12/2 0시까지, 이름·학교 가림');
+}
+
+/** 한 번만: AI 크리에이터 챌린지 접수 마감 연장 → 12/4(금) 16:00 */
+function onceChExtend15_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ONCE15_DONE') === 'v1') return;
+  props.setProperty('ONCE15_DONE', 'v1');
+  props.setProperty('CH_DEADLINE', String(new Date('2026-12-04T16:00:00+09:00').getTime()));
+  props.deleteProperty('CH_OPEN');
+  diagRow_('챌린지 연장', '접수 마감 2026-12-04(금) 16:00, 접수 열림');
 }
 
 /** 한 번만: 체험 학생 이름 '체험학생' → '테스트' */

@@ -1,10 +1,10 @@
 {
-  "version": "20261201.0839",
-  "note": "체험 학생 이름 테스트로",
+  "version": "20261201.0858",
+  "note": "챌린지 마감 12/4 16시로 연장",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "cd143506a0e8c7f40bddd08876ee4cc3899b201888f7fd350c3258ef10484365"
+      "sha256": "ad850ea0e3a41206173e2347b280445241bdfd51afbc8dd0bd26efcf0be15b4e"
     },
     {
       "name": "Demo.gs",
