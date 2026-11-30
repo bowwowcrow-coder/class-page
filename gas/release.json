@@ -1,10 +1,10 @@
 {
-  "version": "20261130.1801",
-  "note": "AI 방과후 명단 추가(최락, 제품디자인 시각과 4명)",
+  "version": "20261201.0822",
+  "note": "발표용 체험 재개(12/1), 체험 화면 학생·학교 이름 가림",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "f54224114ee7d1b1f7e399fd2adffc7ac462ce82a2d163704fa6e4e35646cd06"
+      "sha256": "019bc41b4d8c8b25a771e4a27681a4581ed706fac33b8898c370e4f77808a467"
     },
     {
       "name": "Demo.gs",
@@ -12,7 +12,7 @@
     },
     {
       "name": "Index.html",
-      "sha256": "0319d5acb175931ae02ece1d089e575fad5a54c9cf89421086042dec7601b085"
+      "sha256": "f42aee0882299203fc237bc03ad2dc1bb4f3eaba8b272d0fed86a6592a662776"
     },
     {
       "name": "Setup.html",

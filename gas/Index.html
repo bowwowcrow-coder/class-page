@@ -73,6 +73,7 @@
   .auth-box { width: 100%; max-width: 360px; }
   /* 메인 짤: 디자인 툴의 선택 상자처럼 점선 테두리 + 모서리 조절점 + 이름표 */
   .auth.has-meme { align-content: center; gap: 28px; }
+  html.anon .auth-sub, html.anon .meme-frame { display: none !important; } /* 발표용(?anon=1): 학교 이름·메인 짤 숨김 */
   .meme-frame { position: relative; width: 100%; max-width: 360px; margin: 14px auto 0; padding: 10px; border: 1px dashed var(--accent); }
   .meme-frame img { display: block; width: 100%; max-height: 30vh; object-fit: contain; background: var(--fill); }
   .meme-label { position: absolute; left: -1px; top: -21px; padding: 2px 7px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
@@ -841,6 +842,7 @@
 <div id="sheet" class="sheet" hidden><div class="sheet-box" id="sheetBox" role="dialog" aria-modal="true"></div></div>
 
 <script>
+  if (/[?&]anon=1/.test(location.search)) document.documentElement.classList.add('anon');
 (function () {
   'use strict';
 

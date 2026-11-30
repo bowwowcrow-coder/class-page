@@ -129,7 +129,9 @@ function doPost(e) {
     // 체험용 교사 계정: 화면은 그대로 보되, 저장은 막고 점수·출결 같은 학생 정보는 가린다
     if (/^apiTeacher/.test(fn) && fn !== 'apiTeacherLogin' && isDemo_(args[0])) {
       if (DEMO_READ.indexOf(fn) < 0) out = { v: fail_('체험용 계정이라 저장되지 않아요. 화면만 둘러봐 주세요.') };
-      else out = { v: demoMask_(fn, f.apply(null, args)) };
+      else out = { v: anonDeep_(demoMask_(fn, f.apply(null, args))) };
+    } else if (!/^apiTeacher/.test(fn) && demoStudentCall_(fn, args)) {
+      out = { v: anonDeep_(f.apply(null, args)) }; // 체험 학생 화면도 다른 학생 이름·학교 이름을 가린다
     } else out = { v: f.apply(null, args) };
   } catch (err) {
     out = { err: String(err && err.message || err) };
@@ -3270,6 +3272,7 @@ function autoSyncTick() {
   try { onceDemo9_(); } catch (e) { try { diagRow_('체험 학생 실패', e.message); } catch (x) {} }
   try { onceDemo11_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
   try { onceAiAdd12_(); } catch (e) { try { diagRow_('AI 방과후 추가 실패', e.message); } catch (x) {} }
+  try { onceDemo13_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
   try { onceField10_(); } catch (e) { try { diagRow_('현장실습 총점 옮기기 실패', e.message); } catch (x) {} }
   try { onceCheckTask_(); } catch (e) { try { diagRow_('체크 과제 실패', e.message); } catch (x) {} }
   try { onceTasks_(); } catch (e) { syncLog_('정리 실패: ' + e.message); try { diagRow_('동아리 추가 실패', e.message); } catch (x) {} }
@@ -4227,10 +4230,56 @@ function demoMask_(fn, r) {
   if (fn === 'apiTeacherAttendNeisList') r.items = [];
   if (fn === 'apiTeacherTrips') r.trips = [];
   if (fn === 'apiTeacherSurveyResult') { r.table = r.table && r.table.length ? [r.table[0]] : []; (r.questions || []).forEach(function (q) { (q.options || []).forEach(function (o) { o.count = 0; }); q.answered = 0; if (q.texts) q.texts = []; if (q.etcTexts) q.etcTexts = []; }); r.count = 0; r.missing = []; }
-  if (fn === 'apiTeacherCh') r.entries.forEach(function (e) { e.phone = '010-****-****'; });
+  if (fn === 'apiTeacherCh') r.entries.forEach(function (e) {
+    e.phone = '010-****-****';
+    if (e.leader) e.leader.name = anonName_(e.leader.name);
+    (e.team || []).forEach(function (m) { if (m && m.name) m.name = anonName_(m.name); });
+  });
   r.demo = true;
   return r;
 }
+/* 체험 화면 익명 처리: 학생 이름은 성만 남기고(김○○), 학교 이름은 ○○고로 */
+function demoStudentCall_(fn, args) {
+  if (fn === 'apiLogin') return normId_(args[0]) === DEMO_STUDENT;
+  const tok = args[0];
+  if (!tok || typeof tok !== 'string') return false;
+  const raw = CacheService.getScriptCache().get('sess:' + tok);
+  return !!raw && raw.split('|')[0] === DEMO_STUDENT;
+}
+let ANON_RE_ = null;
+function anonRe_() {
+  if (ANON_RE_) return ANON_RE_;
+  const names = {};
+  rows_(SHEET.STUDENTS, STUDENT_HEADERS.length).forEach(function (r) {
+    const n = String(r[C.NAME] || '').trim();
+    if (n.length >= 2 && normId_(r[C.ID]) !== DEMO_STUDENT) names[n] = 1;
+  });
+  try { chRows_().rows.forEach(function (r) { const n = String(r[CH.NAME] || '').trim(); if (n.length >= 2) names[n] = 1; }); } catch (e) {}
+  const list = Object.keys(names).sort(function (a, b) { return b.length - a.length; })
+    .map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  ANON_RE_ = list.length ? new RegExp(list.join('|'), 'g') : null;
+  return ANON_RE_;
+}
+function anonName_(n) { n = String(n || ''); return n.length < 2 ? n : n.charAt(0) + new Array(n.length).join('○'); }
+function anonStr_(str) {
+  if (!str || str.length > 20000 || /^data:/.test(str)) return str;
+  let s = str.replace(/인천\s*디자인\s*고등학교/g, '○○고등학교').replace(/인천\s*디자인\s*고/g, '○○고').replace(/인디고/g, '○○고')
+    .replace(/인천디자인/g, '○○디자인').replace(/Incheon\s*Design/gi, '○○ Design');
+  const re = anonRe_();
+  if (re) s = s.replace(re, anonName_);
+  return s;
+}
+function anonDeep_(v) {
+  if (typeof v === 'string') return anonStr_(v);
+  if (Array.isArray(v)) return v.map(anonDeep_);
+  if (v && typeof v === 'object' && !(v instanceof Date)) {
+    const o = {};
+    Object.keys(v).forEach(function (k) { o[k] = anonDeep_(v[k]); });
+    return o;
+  }
+  return v;
+}
+
 /** 한 번만: 체험 학생 준비 (10799 체험학생, PIN 1234) */
 function onceDemo8_() {
   const props = PropertiesService.getScriptProperties();
@@ -4261,6 +4310,18 @@ function onceDemo9_() {
   diagRow_('체험 학생', '10101 인디고 (디자인 일반) PIN 1111, 교사 체험 코드 ' + demoCode_());
 }
 
+
+/** 한 번만: 대학원 발표용 체험 다시 열기 — 12/1 하루(12/2 0시 자동 종료). 체험 학생 이름은 학교 약칭(인디고) 대신 '체험학생'. */
+function onceDemo13_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ONCE13_DONE') === 'v1') return;
+  props.setProperty('ONCE13_DONE', 'v1');
+  props.deleteProperty('DEMO_OFF');
+  props.setProperty('DEMO_UNTIL', String(new Date('2026-12-02T00:00:00+09:00').getTime()));
+  const s = findStudent_(DEMO_STUDENT);
+  if (s) { s.sh.getRange(s.row, C.NAME + 1).setValue('체험학생'); s.sh.getRange(s.row, C.FAILS + 1, 1, 2).setValues([[0, '']]); }
+  diagRow_('체험 재개', '교사 체험 코드 ' + demoCode_() + ' · 학생 ' + DEMO_STUDENT + ' 체험학생 — 12/2 0시까지, 이름·학교 가림');
+}
 
 /** 한 번만: AI 방과후 명단 추가 — 10821 최락(디일), 제품디자인 시각과 2학년 4명 */
 function onceAiAdd12_() {
