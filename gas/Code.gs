@@ -3273,6 +3273,7 @@ function autoSyncTick() {
   try { onceDemo11_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
   try { onceAiAdd12_(); } catch (e) { try { diagRow_('AI 방과후 추가 실패', e.message); } catch (x) {} }
   try { onceDemo13_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
+  try { onceDemoName14_(); } catch (e) { try { diagRow_('체험 이름 실패', e.message); } catch (x) {} }
   try { onceField10_(); } catch (e) { try { diagRow_('현장실습 총점 옮기기 실패', e.message); } catch (x) {} }
   try { onceCheckTask_(); } catch (e) { try { diagRow_('체크 과제 실패', e.message); } catch (x) {} }
   try { onceTasks_(); } catch (e) { syncLog_('정리 실패: ' + e.message); try { diagRow_('동아리 추가 실패', e.message); } catch (x) {} }
@@ -4321,6 +4322,16 @@ function onceDemo13_() {
   const s = findStudent_(DEMO_STUDENT);
   if (s) { s.sh.getRange(s.row, C.NAME + 1).setValue('체험학생'); s.sh.getRange(s.row, C.FAILS + 1, 1, 2).setValues([[0, '']]); }
   diagRow_('체험 재개', '교사 체험 코드 ' + demoCode_() + ' · 학생 ' + DEMO_STUDENT + ' 체험학생 — 12/2 0시까지, 이름·학교 가림');
+}
+
+/** 한 번만: 체험 학생 이름 '체험학생' → '테스트' */
+function onceDemoName14_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ONCE14_DONE') === 'v1') return;
+  props.setProperty('ONCE14_DONE', 'v1');
+  const s = findStudent_(DEMO_STUDENT);
+  if (s) { s.sh.getRange(s.row, C.NAME + 1).setValue('테스트'); s.sh.getRange(s.row, C.FAILS + 1, 1, 2).setValues([[0, '']]); }
+  diagRow_('체험 이름', DEMO_STUDENT + ' → 테스트');
 }
 
 /** 한 번만: AI 방과후 명단 추가 — 10821 최락(디일), 제품디자인 시각과 2학년 4명 */
