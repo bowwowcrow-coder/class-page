@@ -1,10 +1,10 @@
 {
-  "version": "20261201.0926",
-  "note": "발표 화면은 어떤 계정이든 이름·학교 가림, 저장된 로그인과 분리",
+  "version": "20261201.0948",
+  "note": "체험·발표 화면에서 드라이브 원본 링크 막기",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "7cd1b7e1454de420d9616a4a081c0b5629dddd64ec1f00a17a4200cabc13d324"
+      "sha256": "a01e473d1b118741bb2d81a7af76a5e0b0737f693930f226c9df9444ac8378a8"
     },
     {
       "name": "Demo.gs",
@@ -12,7 +12,7 @@
     },
     {
       "name": "Index.html",
-      "sha256": "b8dfacdb64ca484b6b1fbb88abad3379276b276a04d08a00408a4f526562d97a"
+      "sha256": "311fec8d452cb929181d043e946a5bd655e0ecff614c22b9c532de46ba6a992a"
     },
     {
       "name": "Setup.html",

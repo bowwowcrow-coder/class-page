@@ -4267,6 +4267,8 @@ function anonRe_() {
 function anonName_(n) { n = String(n || ''); return n.length < 2 ? n : n.charAt(0) + new Array(n.length).join('○'); }
 function anonStr_(str) {
   if (!str || str.length > 20000 || /^data:/.test(str)) return str;
+  // 드라이브 원본 주소는 아예 지운다 (드라이브에선 파일 이름에 실명이 그대로 보인다)
+  if (/^https:\/\/(drive|docs)\.google\.com\/(file|drive|open|uc|document|spreadsheets|presentation|forms)\b/.test(str)) return '';
   let s = str.replace(/인천\s*디자인\s*고등학교/g, '○○고등학교').replace(/인천\s*디자인\s*고/g, '○○고').replace(/인디고/g, '○○고')
     .replace(/인천디자인/g, '○○디자인').replace(/Incheon\s*Design/gi, '○○ Design');
   const re = anonRe_();

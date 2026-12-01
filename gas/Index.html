@@ -843,6 +843,20 @@
 
 <script>
   if (/[?&]anon=1/.test(location.search)) document.documentElement.classList.add('anon');
+  // 발표·체험 화면: 드라이브 원본으로 나가는 링크는 막는다 (드라이브에선 실명 파일 이름이 보인다)
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var guarded = document.documentElement.classList.contains('anon') || (document.body && document.body.classList.contains('demo-t'));
+    if (!guarded) return;
+    var href = a.getAttribute('href') || '';
+    if (a.target === '_blank' && (!href || /^https:\/\/(drive|docs)\.google\.com\//.test(href))) {
+      e.preventDefault(); e.stopPropagation();
+      var t = document.createElement('div'); t.textContent = '체험 화면에서는 원본 파일을 열 수 없어요.';
+      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.82);color:#fff;font:600 14px -apple-system,sans-serif';
+      document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
+    }
+  }, true);
 (function () {
   'use strict';
 
