@@ -18,7 +18,7 @@
   var shim = '<script>(function(){var API=' + JSON.stringify(API) + ';' +
     'function mk(ok,fail){var o={withSuccessHandler:function(f){return mk(f,fail)},withFailureHandler:function(f){return mk(ok,f)}};' +
     'return new Proxy(o,{get:function(t,k){if(k in t)return t[k];return function(){var args=[].slice.call(arguments);' +
-    'fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:k,args:args})})' +
+    'fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:k,args:args,anon:/[?&]anon=1/.test(location.search)?1:0})})' +
     '.then(function(r){return r.json()}).then(function(r){if(r.err!==undefined){fail&&fail(new Error(r.err))}else{ok&&ok(r.v)}})' +
     '.catch(function(e){fail&&fail(new Error("연결이 끊겼습니다. 인터넷을 확인하고 다시 시도해 주세요."))})}}})}' +
     'window.google={script:{run:mk(null,null)}};' + refresh + '})();<\/script>';

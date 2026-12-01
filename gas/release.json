@@ -1,10 +1,10 @@
 {
-  "version": "20261201.0858",
-  "note": "챌린지 마감 12/4 16시로 연장",
+  "version": "20261201.0926",
+  "note": "발표 화면은 어떤 계정이든 이름·학교 가림, 저장된 로그인과 분리",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "ad850ea0e3a41206173e2347b280445241bdfd51afbc8dd0bd26efcf0be15b4e"
+      "sha256": "7cd1b7e1454de420d9616a4a081c0b5629dddd64ec1f00a17a4200cabc13d324"
     },
     {
       "name": "Demo.gs",
@@ -12,7 +12,7 @@
     },
     {
       "name": "Index.html",
-      "sha256": "f42aee0882299203fc237bc03ad2dc1bb4f3eaba8b272d0fed86a6592a662776"
+      "sha256": "b8dfacdb64ca484b6b1fbb88abad3379276b276a04d08a00408a4f526562d97a"
     },
     {
       "name": "Setup.html",

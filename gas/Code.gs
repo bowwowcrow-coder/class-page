@@ -133,6 +133,8 @@ function doPost(e) {
     } else if (!/^apiTeacher/.test(fn) && demoStudentCall_(fn, args)) {
       out = { v: anonDeep_(f.apply(null, args)) }; // 체험 학생 화면도 다른 학생 이름·학교 이름을 가린다
     } else out = { v: f.apply(null, args) };
+    // 발표 화면(?anon=1)에서 부른 것: 어떤 계정이든 학생 이름·학교 이름을 가린다
+    if (req.anon && out && out.v !== undefined) out = { v: anonDeep_(out.v) };
   } catch (err) {
     out = { err: String(err && err.message || err) };
   }

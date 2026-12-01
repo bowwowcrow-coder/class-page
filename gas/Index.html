@@ -879,8 +879,10 @@
   var tSurveys = null, tSurvey = null; // 교사: 설문 목록, 결과를 보고 있는 설문
 
   /* 저장소는 막혀 있을 수 있어 항상 감싼다 */
-  function keep(store, key, value) { try { value == null ? store.removeItem(key) : store.setItem(key, value); } catch (e) {} }
-  function recall(store, key) { try { return store.getItem(key); } catch (e) { return null; } }
+  // 발표 화면(?anon=1)은 이 기기에 저장된 실제 로그인과 섞이지 않게 따로 저장한다
+  var KPRE = /[?&]anon=1/.test(location.search) ? 'anon_' : '';
+  function keep(store, key, value) { key = KPRE + key; try { value == null ? store.removeItem(key) : store.setItem(key, value); } catch (e) {} }
+  function recall(store, key) { key = KPRE + key; try { return store.getItem(key); } catch (e) { return null; } }
 
   function call(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
