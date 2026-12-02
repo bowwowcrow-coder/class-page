@@ -3927,7 +3927,7 @@ function chTeamText_(team) { return team.map(function (m) { return m.dept + ' ' 
 function chDurOk_(kind, d) {
   if (!d) return '';
   if (kind === '숏폼' && d > 60.9) return '숏폼은 1분 이내여야 해요. (지금 ' + Math.round(d) + '초)';
-  if (kind === '롱폼' && (d < 180 || d >= 600)) return '롱폼은 3분 이상 10분 미만이어야 해요. (지금 ' + Math.floor(d / 60) + '분 ' + Math.round(d % 60) + '초)';
+  if (kind === '롱폼' && (d < 120 || d >= 600)) return '롱폼은 2분 이상 10분 미만이어야 해요. (지금 ' + Math.floor(d / 60) + '분 ' + Math.round(d % 60) + '초)';
   return '';
 }
 function chYoutube_(u) {

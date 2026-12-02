@@ -125,7 +125,7 @@
     <div class="row"><b>금상</b><span>4만 원<small>학년별 1명(팀)</small></span></div>
     <div class="row"><b>은상</b><span>2만 원<small>학년별 1명(팀)</small></span></div>
     <div class="row"><b>동상</b><span>1만 원<small>학년별 1명(팀)</small></span></div>
-    <h3>롱폼 부문 (3분 이상) · 총 40만 원</h3>
+    <h3>롱폼 부문 (2분 이상) · 총 40만 원</h3>
     <div class="row"><b>금상</b><span>12만 원<small>1명(팀)</small></span></div>
     <div class="row"><b>은상</b><span>8만 원<small>2명(팀)</small></span></div>
     <div class="row"><b>동상</b><span>4만 원<small>3명(팀)</small></span></div>
@@ -138,7 +138,7 @@
   var API = 'https://script.google.com/macros/s/AKfycbyw6oiaICnnbyw2l0xVsVCJ0VBI1lz4mQM3N9BpNOs7p0edgAV9dcWNKQxMNTMhIdVykw/exec';
   if (window.CH_API) API = window.CH_API; // 테스트용
   var DEPTS = ['건축', '제품', '패션', '시각', '도예'];
-  var KINDS = { '숏폼': '1분 이내', '롱폼': '3분 이상 10분 미만' };
+  var KINDS = { '숏폼': '1분 이내', '롱폼': '2분 이상 10분 미만' };
   var EV_MAX = 5, MB = 1024 * 1024;
   var app = document.getElementById('app');
   var S = { token: null, phone: '', entries: [], info: null, mode: 'new' };
@@ -348,7 +348,7 @@
     function durProblem(kind, s) {
       if (!s || !kind) return '';
       if (kind === '숏폼' && s > 60.9) return '숏폼은 1분 이내예요. (이 영상 ' + mmss(s) + ')';
-      if (kind === '롱폼' && (s < 180 || s >= 600)) return '롱폼은 3분 이상 10분 미만이에요. (이 영상 ' + mmss(s) + ')';
+      if (kind === '롱폼' && (s < 120 || s >= 600)) return '롱폼은 2분 이상 10분 미만이에요. (이 영상 ' + mmss(s) + ')';
       return '';
     }
     function checkVideo() { if (queue.video) queue.video.bad = durProblem(d.kind, queue.video.dur); paintVideo(); }

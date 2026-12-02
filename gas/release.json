@@ -1,10 +1,10 @@
 {
-  "version": "20261201.0948",
-  "note": "체험·발표 화면에서 드라이브 원본 링크 막기",
+  "version": "20261203.0858",
+  "note": "챌린지 롱폼 2분 이상으로",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "a01e473d1b118741bb2d81a7af76a5e0b0737f693930f226c9df9444ac8378a8"
+      "sha256": "41fbd432f75843e90fc1e60c5b97714b7dbe69432ffecd3212064a9e2a2e5afb"
     },
     {
       "name": "Demo.gs",
