@@ -3277,6 +3277,7 @@ function autoSyncTick() {
   try { onceDemo13_(); } catch (e) { try { diagRow_('체험 재개 실패', e.message); } catch (x) {} }
   try { onceDemoName14_(); } catch (e) { try { diagRow_('체험 이름 실패', e.message); } catch (x) {} }
   try { onceChExtend15_(); } catch (e) { try { diagRow_('챌린지 연장 실패', e.message); } catch (x) {} }
+  try { if (PropertiesService.getScriptProperties().getProperty('ONCE16_DONE') !== 'v1') { PropertiesService.getScriptProperties().setProperty('ONCE16_DONE', 'v1'); diagRow_('롱폼 기준', '2분 이상 10분 미만 반영됨'); } } catch (e) {}
   try { onceField10_(); } catch (e) { try { diagRow_('현장실습 총점 옮기기 실패', e.message); } catch (x) {} }
   try { onceCheckTask_(); } catch (e) { try { diagRow_('체크 과제 실패', e.message); } catch (x) {} }
   try { onceTasks_(); } catch (e) { syncLog_('정리 실패: ' + e.message); try { diagRow_('동아리 추가 실패', e.message); } catch (x) {} }

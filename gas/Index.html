@@ -3486,7 +3486,7 @@
       .catch(function (err) { if (err && err.message === 'expired') return; box.textContent = ''; box.appendChild(el('p', 'empty', friendly(err))); });
   }
   function chMmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  function chDurBad(e) { if (!e.dur) return false; return e.kind === '숏폼' ? e.dur > 60.9 : (e.dur < 180 || e.dur >= 600); }
+  function chDurBad(e) { if (!e.dur) return false; return e.kind === '숏폼' ? e.dur > 60.9 : (e.dur < 120 || e.dur >= 600); }
   function chLocalInput(ms) { if (!ms) return ''; var d = new Date(ms - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
   function drawChAdmin() {
     var d = ch.data, box = $('tcontent');

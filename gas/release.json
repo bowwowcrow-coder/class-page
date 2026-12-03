@@ -1,10 +1,10 @@
 {
-  "version": "20261203.0858",
-  "note": "챌린지 롱폼 2분 이상으로",
+  "version": "20261203.1545",
+  "note": "롱폼 2분 반영 확인",
   "files": [
     {
       "name": "Code.gs",
-      "sha256": "41fbd432f75843e90fc1e60c5b97714b7dbe69432ffecd3212064a9e2a2e5afb"
+      "sha256": "ade257263e9e52f7cc0253e7cfe67ea305a56aeacf6f7d174e516ea17eff3b27"
     },
     {
       "name": "Demo.gs",
@@ -12,7 +12,7 @@
     },
     {
       "name": "Index.html",
-      "sha256": "311fec8d452cb929181d043e946a5bd655e0ecff614c22b9c532de46ba6a992a"
+      "sha256": "087b248703fff1c0e8d9d8b18a077d44a6c536367c0fbf678d1a4ccb7bfe5c24"
     },
     {
       "name": "Setup.html",
